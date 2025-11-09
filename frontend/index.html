@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Campaign Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0ea5ea; --bg2:#7a5af8; --text:#0f172a; --muted:#64748b;
+      --card:#ffffffcc; --stroke:#e2e8f0; --brand:#6366f1; --ok:#16a34a; --warn:#b45309; --info:#1d4ed8;
+      --shadow: 0 12px 40px rgba(20,20,60,.12);
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0; color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 800px at -10% 0%, var(--bg), transparent 60%),
+                  radial-gradient(900px 600px at 110% 10%, var(--bg2), transparent 55%),
+                  #f8fafc;
+    }
+    .container{ width:min(1100px, 92vw); margin:40px auto 60px; }
+    header{
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;
+    }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand img{ width:40px; height:40px; border-radius:10px; }
+    .brand h1{ margin:0; font-size:22px; letter-spacing:.2px; }
+    .user{ display:flex; align-items:center; gap:10px; }
+    .pill{
+      font-size:12px; color:var(--muted); background:#fff; border:1px solid var(--stroke);
+      padding:6px 10px; border-radius:999px;
+    }
+    .btn{
+      padding:10px 12px; border:0; border-radius:12px; cursor:pointer; color:#fff;
+      background: linear-gradient(90deg, #6366f1, #4f46e5); box-shadow: 0 6px 16px rgba(79,70,229,.25);
+      transition: transform .08s ease;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn.ghost{ background:#fff; color:#111; border:1px solid var(--stroke); box-shadow:none; }
+    .card{
+      background: var(--card); backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.6); border-radius:16px; padding:18px 16px; box-shadow: var(--shadow);
+      margin: 18px 0;
+    }
+    h3{ margin:6px 0 14px; }
+    .grid{ display:grid; grid-template-columns: 1.4fr repeat(3, 1fr) .9fr; gap: 12px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns: 1fr; } }
+
+    label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    input, select{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid var(--stroke);
+      background:#fff; outline:0; transition:.15s;
+    }
+    input:focus, select:focus{ border-color: var(--brand); box-shadow: 0 0 0 4px rgba(99,102,241,.12); }
+
+    table{ width:100%; border-collapse: collapse; overflow:hidden; }
+    thead th{
+      font-size:12px; color:var(--muted); font-weight:600; text-transform: uppercase; letter-spacing:.6px;
+      border-bottom:1px solid var(--stroke); padding:10px 8px; background:#fff;
+    }
+    tbody td{ padding:12px 8px; border-bottom:1px solid #eef2f7; background:#fff; }
+    tbody tr:hover td{ background:#fafbff; }
+    .row-actions{ display:flex; gap:8px; }
+    .status-pill{
+      padding:4px 10px; border-radius:999px; font-size:12px; margin-left:8px; border:1px solid var(--stroke);
+    }
+    .Active{ background:#e7f8ee; color:#14532d; border-color:#bbf7d0; }
+    .Paused{ background:#fff7e6; color:#7c2d12; border-color:#fed7aa; }
+    .Completed{ background:#e7f1ff; color:#1e40af; border-color:#bfdbfe; }
+    .muted{ color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="/img/Image.png" alt="Logo">
+        <h1>Campaign Tracker</h1>
+      </div>
+      <div class="user">
+        <span id="whoami" class="pill">Hello</span>
+        <button id="logoutBtn" class="btn ghost">Logout</button>
+      </div>
+    </header>
+
+    <p class="muted">Add, view, update status, and delete campaigns.</p>
+
+    <div class="card">
+      <h3>Add New Campaign</h3>
+      <form id="createForm">
+        <div class="grid">
+          <div>
+            <label for="name">Name</label>
+            <input id="name" name="name" placeholder="Diwali Offers" required />
+          </div>
+          <div>
+            <label for="start_date">Start Date</label>
+            <input id="start_date" name="start_date" type="date" />
+          </div>
+          <div>
+            <label for="end_date">End Date</label>
+            <input id="end_date" name="end_date" type="date" />
+          </div>
+          <div>
+            <label for="budget">Budget</label>
+            <input id="budget" name="budget" type="number" step="0.01" placeholder="5000" />
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+              <option>Active</option>
+              <option>Paused</option>
+              <option>Completed</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn" type="submit">Add Campaign</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>All Campaigns</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th width="28%">Name</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Budget</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="campaignsBody">
+          <tr><td colspan="7" class="muted">No campaigns yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // --- Auth guard & header ---
+    const auth = localStorage.getItem('authUser');
+    if (!auth) location.replace('/login');
+    const currentUser = JSON.parse(auth);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const who = document.getElementById('whoami');
+      const lo = document.getElementById('logoutBtn');
+      if (who) who.textContent = `Hello, ${currentUser.username}`;
+      if (lo) lo.addEventListener('click', () => {
+        localStorage.removeItem('authUser'); location.replace('/login');
+      });
+    });
+
+    // --- API helper ---
+    async function api(path, options = {}) {
+      const res = await fetch(path, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || data.message || 'Request failed');
+      return data;
+    }
+
+    const bodyEl = document.getElementById('campaignsBody');
+    const form = document.getElementById('createForm');
+
+    function rowTemplate(c) {
+      const start = c.start_date || '-';
+      const end = c.end_date || '-';
+      const budget = c.budget ?? '-';
+      const status = c.status || 'Active';
+      return `
+        <tr data-id="${c.id}">
+          <td>${c.id}</td>
+          <td>${c.name}</td>
+          <td>${start}</td>
+          <td>${end}</td>
+          <td>${budget}</td>
+          <td>
+            <select class="statusSelect">
+              <option ${status==='Active'?'selected':''}>Active</option>
+              <option ${status==='Paused'?'selected':''}>Paused</option>
+              <option ${status==='Completed'?'selected':''}>Completed</option>
+            </select>
+            <span class="status-pill ${status}">${status}</span>
+          </td>
+          <td class="row-actions">
+            <button class="btn ghost saveBtn" title="Save status">Save</button>
+            <button class="btn ghost deleteBtn">Delete</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    async function load() {
+      bodyEl.innerHTML = '<tr><td colspan="7" class="muted">Loading...</td></tr>';
+      try {
+        const data = await api('/api/campaigns');
+        if (!data.length) {
+          bodyEl.innerHTML = '<tr><td colspan="7" class="muted">No campaigns yet.</td></tr>';
+          return;
+        }
+        bodyEl.innerHTML = data.map(rowTemplate).join('');
+      } catch (e) {
+        bodyEl.innerHTML = '<tr><td colspan="7" class="muted">Failed to load campaigns.</td></tr>';
+        console.error(e);
+      }
+    }
+
+    // Create
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        name: form.name.value.trim(),
+        start_date: form.start_date.value || null,
+        end_date: form.end_date.value || null,
+        budget: form.budget.value ? Number(form.budget.value) : null,
+        status: form.status.value
+      };
+      if (!payload.name) return alert('Name is required');
+      try {
+        await api('/api/campaigns', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        form.reset();
+        await load();
+      } catch (e) {
+        alert(e.message);
+      }
+    });
+
+    // Delegated actions (Save status / Delete)
+    bodyEl.addEventListener('click', async (e) => {
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr) return;
+      const id = tr.getAttribute('data-id');
+
+      // Delete
+      if (e.target.classList.contains('deleteBtn')) {
+        if (!confirm('Delete this campaign?')) return;
+        try {
+          await api(`/api/campaigns/${id}`, { method: 'DELETE' });
+          tr.remove();
+          if (!bodyEl.children.length) await load();
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      // Save status
+      if (e.target.classList.contains('saveBtn')) {
+        const sel = tr.querySelector('.statusSelect');
+        const newStatus = sel.value;
+        try {
+          await api(`/api/campaigns/${id}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          });
+          const pill = tr.querySelector('.status-pill');
+          pill.className = `status-pill ${newStatus}`;
+          pill.textContent = newStatus;
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>
